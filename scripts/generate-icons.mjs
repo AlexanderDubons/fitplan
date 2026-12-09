@@ -125,6 +125,92 @@ function render(size, { maskable }) {
 }
 
 mkdirSync(outDir, { recursive: true })
+
+// ---------- OG-карточка 1200×630 с текстом (растровый шрифт 5×7) ----------
+const FONT = {
+  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
+  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  N: ['10001', '11001', '10101', '10101', '10011', '10001', '10001'],
+  W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+  ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
+}
+
+function drawText(buf, W, H, text, x0, y0, scale, color) {
+  let x = x0
+  for (const ch of text.toUpperCase()) {
+    const glyph = FONT[ch]
+    if (!glyph) {
+      x += 6 * scale
+      continue
+    }
+    for (let row = 0; row < 7; row++) {
+      for (let col = 0; col < 5; col++) {
+        if (glyph[row][col] !== '1') continue
+        for (let dy = 0; dy < scale; dy++) {
+          for (let dx = 0; dx < scale; dx++) {
+            const px = x + col * scale + dx
+            const py = y0 + row * scale + dy
+            if (px < 0 || py < 0 || px >= W || py >= H) continue
+            const i = (py * W + px) * 4
+            buf[i] = color[0]
+            buf[i + 1] = color[1]
+            buf[i + 2] = color[2]
+            buf[i + 3] = 255
+          }
+        }
+      }
+    }
+    x += 6 * scale
+  }
+}
+
+function renderOg() {
+  const W = 1200
+  const H = 630
+  const buf = Buffer.alloc(W * H * 4)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const t = y / H
+      const i = (y * W + x) * 4
+      buf[i] = Math.round(BG_TOP[0] + (BG_BOTTOM[0] - BG_TOP[0]) * t)
+      buf[i + 1] = Math.round(BG_TOP[1] + (BG_BOTTOM[1] - BG_TOP[1]) * t)
+      buf[i + 2] = Math.round(BG_TOP[2] + (BG_BOTTOM[2] - BG_TOP[2]) * t)
+      buf[i + 3] = 255
+    }
+  }
+  // Гантель слева
+  const cx = 230
+  const cy = 315
+  const rect = (x, y, w, h, c) => {
+    for (let yy = Math.round(y); yy < Math.round(y + h); yy++) {
+      for (let xx = Math.round(x); xx < Math.round(x + w); xx++) {
+        if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue
+        const i = (yy * W + xx) * 4
+        buf[i] = c[0]
+        buf[i + 1] = c[1]
+        buf[i + 2] = c[2]
+      }
+    }
+  }
+  rect(cx - 150, cy - 95, 48, 190, PLATE)
+  rect(cx - 102, cy - 65, 28, 130, PLATE)
+  rect(cx - 74, cy - 14, 148, 28, BAR)
+  rect(cx + 74, cy - 65, 28, 130, PLATE)
+  rect(cx + 102, cy - 95, 48, 190, PLATE)
+  // Текст: 6·scale пикселей на символ
+  drawText(buf, W, H, 'FitPlan', 430, 245, 17, BAR)
+  drawText(buf, W, H, 'WORKOUT PLANNER', 436, 400, 7, PLATE)
+  return encodePng(W, H, buf)
+}
 const targets = [
   ['icon-512.png', 512, false],
   ['icon-maskable-512.png', 512, true],
@@ -136,3 +222,7 @@ for (const [name, size, maskable] of targets) {
   writeFileSync(join(outDir, name), render(size, { maskable }))
   console.log(`✓ ${name} (${size}×${size}${maskable ? ', maskable' : ''})`)
 }
+
+const ogPath = join(outDir, '..', 'og-image.png')
+writeFileSync(ogPath, renderOg())
+console.log('✓ og-image.png (1200×630)')
