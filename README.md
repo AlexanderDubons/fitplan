@@ -108,9 +108,10 @@ npm run build          # → dist/
 - **Vercel** — `vercel.json` уже содержит rewrites и заголовки.
 - **Netlify** — `_redirects` и `_headers` поддерживаются из коробки.
 
-Задайте `VITE_SITE_URL` (публичный адрес с `https://`) — при сборке появятся `robots.txt`, `sitemap.xml`,
-canonical и OG-теги с доменом. Без переменной эти элементы просто отсутствуют. Для хостинга в подпути
-(как на GitHub Pages) задайте `VITE_BASE_PATH=/<repo>/` — все пути, манифест и service worker учитывают его автоматически.
+Задайте `VITE_SITE_URL` (только домен, с `https://`) — при сборке появятся `robots.txt`, `sitemap.xml`,
+canonical и OG-теги. Без переменной эти элементы просто отсутствуют. Для хостинга в подпути
+(как на GitHub Pages) задайте `VITE_BASE_PATH=/<repo>/` — все пути, манифест, service worker и URL в SEO-тегах
+учитывают его автоматически (workflow Pages делает это сам).
 
 ### 2. Подключите Supabase (аккаунты, синхронизация, ИИ-тренер) — опционально
 

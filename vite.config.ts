@@ -14,8 +14,9 @@ const SITE_DESCRIPTION =
  */
 function seoPlugin(siteUrl: string | undefined, base = '/'): Plugin {
   const site = (siteUrl ?? '').replace(/\/+$/, '')
-  // Для GitHub Pages адрес включает подпуть репозитория
-  const origin = site + (base === '/' ? '' : base.replace(/\/+$/, ''))
+  // Для GitHub Pages адрес включает подпуть репозитория (если его уже не указали в VITE_SITE_URL)
+  const sub = base === '/' ? '' : base.replace(/\/+$/, '')
+  const origin = site + (sub && !site.endsWith(sub) ? sub : '')
   return {
     name: 'fitplan-seo',
     apply: 'build',

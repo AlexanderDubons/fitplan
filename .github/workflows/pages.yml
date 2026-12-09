@@ -32,9 +32,9 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Приложение живёт в подпути репозитория
+          # Приложение живёт в подпути репозитория; VITE_SITE_URL — только домен, подпуть добавится из base
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          VITE_SITE_URL: https://${{ github.repository_owner }}.github.io
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       # GitHub Pages не умеет SPA-fallback: копия index.html под именем 404.html
