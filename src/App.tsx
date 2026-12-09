@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
+import { ConfirmProvider } from '@/components/ConfirmDialog'
 import { Splash } from '@/components/indicators'
 import { useProfile } from '@/hooks/useAppData'
 import { Home } from '@/pages/Home'
@@ -34,8 +35,9 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <Suspense fallback={<Splash />}>
-        <Routes>
+      <ConfirmProvider>
+        <Suspense fallback={<Splash />}>
+          <Routes>
         <Route path="/onboarding" element={<Onboarding />} />
 
         <Route
@@ -66,8 +68,9 @@ export default function App() {
         />
 
         <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+          </Routes>
+        </Suspense>
+      </ConfirmProvider>
     </>
   )
 }

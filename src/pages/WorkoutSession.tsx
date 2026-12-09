@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { RestTimer, type RestState } from '@/components/RestTimer'
+import { useConfirm } from '@/hooks/useConfirm'
 import { AlertIcon, XIcon } from '@/components/Icons'
 import { Button, Card, IconButton } from '@/components/ui'
 import { getExercise } from '@/data/exercises'
@@ -23,6 +24,7 @@ export function WorkoutSession({ day, onExit }: { day: PlanDay; onExit: () => vo
   const [rest, setRest] = useState<RestState | null>(null)
   const [summary, setSummary] = useState<WorkoutSummaryData | null>(null)
   const [saving, setSaving] = useState(false)
+  const confirm = useConfirm()
   const elapsed = useElapsed(startedAt, summary === null)
 
   // Последние логи по упражнениям — подсказка веса
@@ -65,17 +67,37 @@ export function WorkoutSession({ day, onExit }: { day: PlanDay; onExit: () => vo
   const adjustRest = (delta: number) =>
     setRest((r) => (r ? { endsAt: r.endsAt + delta * 1000, totalSec: Math.max(5, r.totalSec + delta) } : r))
 
-  const exit = () => {
-    if (anyDone && !window.confirm('Выйти? Отмеченные подходы не будут сохранены.')) return
+  const exit = async () => {
+    if (anyDone) {
+      const ok = await confirm({
+        title: 'Выйти из тренировки?',
+        message: 'Отмеченные подходы не будут сохранены.',
+        confirmLabel: 'Выйти',
+        danger: true,
+      })
+      if (!ok) return
+    }
     onExit()
   }
 
   const finish = async () => {
     if (!anyDone) {
-      if (window.confirm('Нет отмеченных подходов. Завершить без сохранения?')) onExit()
+      const ok = await confirm({
+        title: 'Нет отмеченных подходов',
+        message: 'Завершить тренировку без сохранения?',
+        confirmLabel: 'Выйти',
+      })
+      if (ok) onExit()
       return
     }
-    if (totals.done < totals.all && !window.confirm(`Отмечено ${totals.done} из ${totals.all} подходов. Сохранить тренировку?`)) return
+    if (totals.done < totals.all) {
+      const ok = await confirm({
+        title: `Отмечено ${totals.done} из ${totals.all} подходов`,
+        message: 'Сохранить тренировку с неполным объёмом?',
+        confirmLabel: 'Сохранить',
+      })
+      if (!ok) return
+    }
     setSaving(true)
     try {
       const exercises: ExerciseLog[] = day.exercises.flatMap((pe) => {
@@ -127,7 +149,7 @@ export function WorkoutSession({ day, onExit }: { day: PlanDay; onExit: () => vo
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col">
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 px-3 pb-3 pt-safe backdrop-blur">
-        <IconButton label="Выйти из тренировки" onClick={exit}>
+        <IconButton label="Выйти из тренировки" onClick={() => void exit()}>
           <XIcon width={20} height={20} />
         </IconButton>
         <div className="min-w-0 flex-1">

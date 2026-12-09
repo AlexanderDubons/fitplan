@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CheckIcon, ChevronRightIcon, DumbbellIcon, RefreshIcon, SettingsIcon } from '@/components/Icons'
+import { useConfirm } from '@/hooks/useConfirm'
 import { Badge, EmptyState, Splash } from '@/components/indicators'
 import { Button, Card, IconButton, ScreenHeader, SectionTitle } from '@/components/ui'
 import { GOAL_INFO } from '@/data/info'
@@ -22,6 +23,7 @@ export function Plan() {
   const nextDay = plan ? getNextDay(plan, completed) : undefined
   const [week, setWeek] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
+  const confirm = useConfirm()
 
   if (!profile) return null
   if (loading) return <Splash />
@@ -29,7 +31,12 @@ export function Plan() {
   const selectedWeek = week ?? nextDay?.week ?? plan?.weeks ?? 1
 
   const regenerate = async () => {
-    if (!window.confirm('Составить план заново? Текущий план будет заменён, история тренировок сохранится.')) return
+    const ok = await confirm({
+      title: 'Составить план заново?',
+      message: 'Текущий план будет заменён, история тренировок сохранится.',
+      confirmLabel: 'Составить',
+    })
+    if (!ok) return
     setBusy(true)
     try {
       await setActivePlan(generatePlan(profile, { seed: Date.now() }))

@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import App from './App'
 
 /**
@@ -9,13 +9,6 @@ import App from './App'
  * тренировка с отметкой подходов → сохранение → история.
  */
 describe('App — сквозной сценарий', () => {
-  beforeAll(() => {
-    vi.stubGlobal('confirm', vi.fn(() => true))
-  })
-  afterAll(() => {
-    vi.unstubAllGlobals()
-  })
-
   it('проходит полный путь пользователя', async () => {
     const user = userEvent.setup()
     render(
@@ -65,8 +58,10 @@ describe('App — сквозной сценарий', () => {
     await user.click(screen.getAllByRole('button', { name: /Отметить подход 2 выполненным/ })[0]!)
     expect(screen.getByRole('timer')).toBeInTheDocument()
 
-    // Завершаем
+    // Завершаем (подтверждаем в модальном окне)
     await user.click(screen.getByRole('button', { name: 'Завершить тренировку' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Сохранить' }))
     expect(await screen.findByText('Тренировка сохранена')).toBeInTheDocument()
 
     // История

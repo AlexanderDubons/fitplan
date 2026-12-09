@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { TrashIcon } from '@/components/Icons'
+import { useConfirm } from '@/hooks/useConfirm'
 import { InstallInstructions } from '@/components/Install'
 import { Chip, SegmentedControl, Stepper, Toggle } from '@/components/forms'
 import { Card, ScreenHeader, SectionTitle, Button } from '@/components/ui'
@@ -21,6 +22,7 @@ export function Settings() {
   const location = useLocation()
   const [draft, setDraft] = useState<UserProfile | null>(null)
   const [busy, setBusy] = useState(false)
+  const confirm = useConfirm()
 
   useEffect(() => {
     if (location.hash === '#install') {
@@ -39,7 +41,12 @@ export function Settings() {
     update({ dislikes: d.dislikes.includes(id) ? d.dislikes.filter((x) => x !== id) : [...d.dislikes, id] })
 
   const save = async () => {
-    if (!window.confirm('Сохранить изменения и составить план заново? История тренировок сохранится.')) return
+    const ok = await confirm({
+      title: 'Сохранить и обновить план?',
+      message: 'План будет составлен заново под новые параметры. История тренировок сохранится.',
+      confirmLabel: 'Сохранить',
+    })
+    if (!ok) return
     setBusy(true)
     try {
       await saveProfile(d)
@@ -51,8 +58,13 @@ export function Settings() {
   }
 
   const reset = async () => {
-    if (!window.confirm('Удалить профиль, план и всю историю тренировок? Это действие необратимо.')) return
-    if (!window.confirm('Точно удалить все данные?')) return
+    const ok = await confirm({
+      title: 'Удалить все данные?',
+      message: 'Профиль, план и вся история тренировок будут удалены с этого устройства. Действие необратимо.',
+      confirmLabel: 'Удалить всё',
+      danger: true,
+    })
+    if (!ok) return
     await resetAllData()
     navigate('/onboarding', { replace: true })
   }

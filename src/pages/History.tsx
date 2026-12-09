@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChartIcon } from '@/components/Icons'
+import { useConfirm } from '@/hooks/useConfirm'
 import { ProgressLine, VolumeBars } from '@/components/charts'
 import { EmptyState, Splash } from '@/components/indicators'
 import { Button, Card, ScreenHeader, SectionTitle } from '@/components/ui'
@@ -12,6 +13,7 @@ import { inputClass } from '@/components/forms'
 export function History() {
   const { logs, loading } = useLogs()
   const [exerciseId, setExerciseId] = useState('')
+  const confirm = useConfirm()
 
   if (loading) return <Splash />
 
@@ -83,7 +85,16 @@ export function History() {
                     type="button"
                     aria-label="Удалить тренировку"
                     onClick={() => {
-                      if (l.id !== undefined && window.confirm('Удалить эту тренировку из истории?')) void deleteLog(l.id)
+                      if (l.id === undefined) return
+                      void (async () => {
+                        const ok = await confirm({
+                          title: 'Удалить тренировку?',
+                          message: `${l.planDayTitle} · ${formatDate(l.date)}. Действие нельзя отменить.`,
+                          confirmLabel: 'Удалить',
+                          danger: true,
+                        })
+                        if (ok) await deleteLog(l.id!)
+                      })()
                     }}
                     className="rounded-lg p-2 text-sm text-muted-foreground hover:bg-muted hover:text-danger"
                   >
