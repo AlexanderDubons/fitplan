@@ -98,6 +98,10 @@ npm run build          # → dist/
 
 Любой HTTPS-хостинг статических сайтов (service worker требует HTTPS):
 
+- **GitHub Pages (бесплатно)** — запушьте репозиторий на GitHub; workflow `.github/workflows/pages.yml`
+  сам соберёт проект с базовым путём `/<repo>/` и включит Pages. Адрес: `https://<user>.github.io/<repo>/`.
+  Глубокие ссылки работают через копию `index.html` → `404.html`. Синхронизация и тренер подключаются
+  секретами репозитория `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 - **Cloudflare Pages** — подключите репозиторий или `npx wrangler pages deploy dist --project-name=fitplan`.
   Заголовки и SPA-fallback берутся из `public/_headers` и `public/_redirects`; есть готовый workflow
   `.github/workflows/deploy-cloudflare-pages.yml`.
@@ -105,7 +109,8 @@ npm run build          # → dist/
 - **Netlify** — `_redirects` и `_headers` поддерживаются из коробки.
 
 Задайте `VITE_SITE_URL` (публичный адрес с `https://`) — при сборке появятся `robots.txt`, `sitemap.xml`,
-canonical и OG-теги с доменом. Без переменной эти элементы просто отсутствуют.
+canonical и OG-теги с доменом. Без переменной эти элементы просто отсутствуют. Для хостинга в подпути
+(как на GitHub Pages) задайте `VITE_BASE_PATH=/<repo>/` — все пути, манифест и service worker учитывают его автоматически.
 
 ### 2. Подключите Supabase (аккаунты, синхронизация, ИИ-тренер) — опционально
 

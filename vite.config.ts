@@ -12,13 +12,15 @@ const SITE_DESCRIPTION =
  * SEO при сборке: подставляет публичный URL (VITE_SITE_URL) в index.html,
  * генерирует robots.txt и sitemap.xml. Без VITE_SITE_URL теги с URL удаляются.
  */
-function seoPlugin(siteUrl: string | undefined): Plugin {
+function seoPlugin(siteUrl: string | undefined, base = '/'): Plugin {
   const site = (siteUrl ?? '').replace(/\/+$/, '')
+  // Для GitHub Pages адрес включает подпуть репозитория
+  const origin = site + (base === '/' ? '' : base.replace(/\/+$/, ''))
   return {
     name: 'fitplan-seo',
     apply: 'build',
     transformIndexHtml(html) {
-      if (site) return html.replaceAll('%SITE_URL%', site)
+      if (origin) return html.replaceAll('%SITE_URL%', origin)
       // Удаляем строки с тегами, зависящими от домена
       return html
         .split('\n')
@@ -26,17 +28,17 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
         .join('\n')
     },
     generateBundle() {
-      if (!site) return
+      if (!origin) return
       const today = new Date().toISOString().slice(0, 10)
       this.emitFile({
         type: 'asset',
         fileName: 'robots.txt',
-        source: `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`,
+        source: `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`,
       })
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
-        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${site}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`,
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${origin}/</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`,
       })
     },
   }
@@ -45,11 +47,14 @@ function seoPlugin(siteUrl: string | undefined): Plugin {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  // Базовый путь: '/' для своего домена или '/<repo>/' для GitHub Pages (VITE_BASE_PATH)
+  const base = (env.VITE_BASE_PATH ?? '/').replace(/\/?$/, '/')
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
-      seoPlugin(env.VITE_SITE_URL),
+      seoPlugin(env.VITE_SITE_URL, base),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'icons/*.png'],
@@ -59,24 +64,24 @@ export default defineConfig(({ mode }) => {
           description: SITE_DESCRIPTION,
           lang: 'ru',
           dir: 'ltr',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           display: 'standalone',
           orientation: 'any',
           background_color: '#0b1120',
           theme_color: '#0b1120',
           categories: ['fitness', 'health', 'lifestyle'],
           icons: [
-            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-            { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+            { src: `${base}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },
+            { src: `${base}icons/icon-512.png`, sizes: '512x512', type: 'image/png' },
+            { src: `${base}icons/icon-maskable-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
           ],
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           // og-image, robots и sitemap не нужны офлайн
           globIgnores: ['og-image.png', 'robots.txt', 'sitemap.xml'],
-          navigateFallback: '/index.html',
+          navigateFallback: `${base}index.html`,
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,

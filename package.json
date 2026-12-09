@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "publish:github": "bash scripts/publish-github.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
