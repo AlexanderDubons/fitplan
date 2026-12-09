@@ -74,6 +74,12 @@ describe('App — сквозной сценарий', () => {
     await user.click(screen.getAllByRole('link', { name: 'Профиль' })[0]!)
     expect(await screen.findByText('Параметры программы')).toBeInTheDocument()
     expect(await screen.findByText('Установить FitPlan')).toBeInTheDocument()
+    expect(screen.getByText(/не настроена для этой сборки/)).toBeInTheDocument()
+
+    // ИИ-тренер: без настроек Supabase показывает пояснение
+    await user.click(screen.getAllByRole('link', { name: 'Тренер' })[0]!)
+    expect(await screen.findByRole('heading', { name: 'ИИ-тренер' })).toBeInTheDocument()
+    expect(await screen.findByText('ИИ-тренер не подключён в этой сборке')).toBeInTheDocument()
   })
 
   it('редиректит с онбординга на главную, если профиль уже есть', async () => {

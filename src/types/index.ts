@@ -122,6 +122,8 @@ export interface PlanDay {
 export interface Plan {
   id: string
   createdAt: number
+  /** Момент последнего изменения (мс) — для синхронизации */
+  updatedAt?: number
   profile: UserProfile
   splitName: string
   weeks: number
@@ -146,6 +148,10 @@ export interface ExerciseLog {
 
 export interface WorkoutLog {
   id?: number
+  /** Стабильный идентификатор для синхронизации между устройствами */
+  uuid?: string
+  /** Момент последнего изменения (мс) */
+  updatedAt?: number
   date: number
   planDayId?: string
   planDayTitle: string
@@ -156,11 +162,19 @@ export interface WorkoutLog {
   notes?: string
 }
 
+/** Запись об удалении — чтобы удаление реплицировалось на другие устройства */
+export interface Tombstone {
+  key: string
+  deletedAt: number
+}
+
 export interface AppSettings {
   id: string
   activePlanId?: string
   installBannerDismissed?: boolean
   soundEnabled?: boolean
+  /** Время последней успешной синхронизации (мс) */
+  lastSyncAt?: number
 }
 
 export const DEFAULT_PROFILE: UserProfile = {

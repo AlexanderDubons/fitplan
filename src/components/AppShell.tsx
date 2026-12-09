@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { HistoryIcon, HomeIcon, PlanIcon, SettingsIcon } from './Icons'
+import { HistoryIcon, HomeIcon, PlanIcon, SettingsIcon, SparkleIcon } from './Icons'
 
 const tabs = [
   { to: '/', label: 'Главная', icon: HomeIcon, end: true },
   { to: '/plan', label: 'План', icon: PlanIcon },
   { to: '/history', label: 'История', icon: HistoryIcon },
+  { to: '/coach', label: 'Тренер', icon: SparkleIcon },
   { to: '/settings', label: 'Профиль', icon: SettingsIcon },
 ]
 
@@ -63,7 +64,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Нижняя панель вкладок для iPhone */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/85 pb-safe backdrop-blur md:hidden">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {tabs.map((t) => (
             <NavLink
               key={t.to}

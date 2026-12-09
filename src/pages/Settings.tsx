@@ -11,6 +11,7 @@ import { resetAllData, saveProfile, setActivePlan, updateSettings } from '@/lib/
 import { generatePlan } from '@/lib/generator'
 import type { DaysPerWeek, ExperienceLevel, Goal, Limitation, SessionLength, UserProfile } from '@/types'
 import { DislikesPicker } from './DislikesPicker'
+import { SyncSection } from './SyncSection'
 
 const DAYS_OPTIONS: DaysPerWeek[] = [2, 3, 4, 5, 6]
 const LIMITATIONS = Object.keys(LIMITATION_INFO) as Limitation[]
@@ -25,8 +26,10 @@ export function Settings() {
   const confirm = useConfirm()
 
   useEffect(() => {
-    if (location.hash === '#install') {
-      document.getElementById('install')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const id = location.hash.replace('#', '')
+    if (id) {
+      // ждём монтирования лениво загруженной страницы
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
     }
   }, [location.hash])
 
@@ -150,6 +153,11 @@ export function Settings() {
       <section className="mt-6">
         <SectionTitle>Исключить упражнения</SectionTitle>
         <DislikesPicker dislikes={d.dislikes} onToggle={toggleDislike} />
+      </section>
+
+      <section className="mt-6" id="sync">
+        <SectionTitle>Аккаунт и синхронизация</SectionTitle>
+        <SyncSection />
       </section>
 
       <section className="mt-6">

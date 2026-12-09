@@ -4,6 +4,7 @@ import { AppShell } from '@/components/AppShell'
 import { ConfirmProvider } from '@/components/ConfirmDialog'
 import { Splash } from '@/components/indicators'
 import { useProfile } from '@/hooks/useAppData'
+import { initSync } from '@/lib/syncService'
 import { Home } from '@/pages/Home'
 import { Plan } from '@/pages/Plan'
 
@@ -14,6 +15,7 @@ const ExerciseDetail = lazy(() => import('@/pages/ExerciseDetail').then((m) => (
 const Workout = lazy(() => import('@/pages/Workout').then((m) => ({ default: m.Workout })))
 const History = lazy(() => import('@/pages/History').then((m) => ({ default: m.History })))
 const Settings = lazy(() => import('@/pages/Settings').then((m) => ({ default: m.Settings })))
+const Coach = lazy(() => import('@/pages/Coach').then((m) => ({ default: m.Coach })))
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -32,42 +34,48 @@ function RequireProfile({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  // Автосинхронизация: после локальных изменений и при входе (только если настроен Supabase)
+  useEffect(() => {
+    initSync()
+  }, [])
+
   return (
     <>
       <ScrollToTop />
       <ConfirmProvider>
         <Suspense fallback={<Splash />}>
           <Routes>
-        <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/onboarding" element={<Onboarding />} />
 
-        <Route
-          element={
-            <RequireProfile>
-              <AppShell>
-                <Outlet />
-              </AppShell>
-            </RequireProfile>
-          }
-        >
-          <Route index element={<Home />} />
-          <Route path="plan" element={<Plan />} />
-          <Route path="plan/:dayId" element={<PlanDayDetail />} />
-          <Route path="exercise/:exerciseId" element={<ExerciseDetail />} />
-          <Route path="history" element={<History />} />
-          <Route path="settings" element={<Settings />} />
-        </Route>
+            <Route
+              element={
+                <RequireProfile>
+                  <AppShell>
+                    <Outlet />
+                  </AppShell>
+                </RequireProfile>
+              }
+            >
+              <Route index element={<Home />} />
+              <Route path="plan" element={<Plan />} />
+              <Route path="plan/:dayId" element={<PlanDayDetail />} />
+              <Route path="exercise/:exerciseId" element={<ExerciseDetail />} />
+              <Route path="history" element={<History />} />
+              <Route path="coach" element={<Coach />} />
+              <Route path="settings" element={<Settings />} />
+            </Route>
 
-        {/* Режим тренировки — без панели вкладок, полноэкранный */}
-        <Route
-          path="workout/:dayId"
-          element={
-            <RequireProfile>
-              <Workout />
-            </RequireProfile>
-          }
-        />
+            {/* Режим тренировки — без панели вкладок, полноэкранный */}
+            <Route
+              path="workout/:dayId"
+              element={
+                <RequireProfile>
+                  <Workout />
+                </RequireProfile>
+              }
+            />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </ConfirmProvider>
