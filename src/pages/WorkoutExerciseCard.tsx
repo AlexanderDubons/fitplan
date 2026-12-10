@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckIcon, InfoIcon, PlusIcon } from '@/components/Icons'
+import { ExerciseIllustration } from '@/components/ExerciseIllustration'
 import { inputClass } from '@/components/forms'
 import { Card } from '@/components/ui'
 import { getExercise } from '@/data/exercises'
@@ -42,13 +43,18 @@ export function WorkoutExerciseCard({
   return (
     <Card className={doneCount > 0 && doneCount === inputs.length ? 'border-primary' : ''}>
       <div className="flex items-start justify-between gap-3 px-4 pb-2 pt-3">
-        <div className="min-w-0">
-          <Link to={detailTo} className="text-[16px] font-bold leading-snug hover:text-primary">
-            {ex.name}
-          </Link>
-          <div className="mt-0.5 text-xs text-muted-foreground">
-            {item.sets} × {item.reps} · RPE {item.rpe} · отдых {formatRest(item.restSec)}
-            {ex.unilateral ? ' · на каждую сторону' : ''}
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-soft/70">
+            <ExerciseIllustration exerciseId={ex.id} size="thumb" className="h-full w-full" />
+          </div>
+          <div className="min-w-0">
+            <Link to={detailTo} className="text-[16px] font-bold leading-snug hover:text-primary">
+              {ex.name}
+            </Link>
+            <div className="mt-0.5 text-xs text-muted-foreground">
+              {item.sets} × {item.reps} · RPE {item.rpe} · отдых {formatRest(item.restSec)}
+              {ex.unilateral ? ' · на каждую сторону' : ''}
+            </div>
           </div>
         </div>
         <span className={`text-sm font-semibold tabular ${doneCount === inputs.length && doneCount > 0 ? 'text-primary' : 'text-muted-foreground'}`}>

@@ -1,5 +1,6 @@
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { VideoPlayer } from '@/components/VideoPlayer'
+import { ExerciseIllustration } from '@/components/ExerciseIllustration'
 import { AlertIcon, ArrowLeftIcon, CheckIcon, InfoIcon } from '@/components/Icons'
 import { Badge } from '@/components/indicators'
 import { Card, SectionTitle } from '@/components/ui'
@@ -48,9 +49,15 @@ export function ExerciseDetail() {
         {ex.unilateral && <Badge tone="outline">Одностороннее</Badge>}
       </div>
 
-      <div className="mt-5">
+      <section className="mt-5">
+        <SectionTitle>Схема движения</SectionTitle>
+        <ExerciseIllustration exerciseId={ex.id} />
+      </section>
+
+      <section className="mt-5">
+        <SectionTitle>Видео техники</SectionTitle>
         <VideoPlayer exercise={ex} />
-      </div>
+      </section>
 
       <section className="mt-5">
         <SectionTitle>Целевые мышцы</SectionTitle>

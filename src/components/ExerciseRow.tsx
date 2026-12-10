@@ -1,6 +1,7 @@
 import type { PlanExercise } from '@/types'
 import { getExercise } from '@/data/exercises'
 import { formatRest } from '@/lib/format'
+import { ExerciseIllustration } from './ExerciseIllustration'
 import { ChevronRightIcon } from './Icons'
 import { Link } from 'react-router-dom'
 
@@ -19,15 +20,9 @@ export function ExerciseRow({
   const ex = getExercise(item.exerciseId)
   if (!ex) return null
   const body = (
-    <div className={`flex items-center gap-3 px-4 py-3 ${className}`}>
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
-        <svg width="18" height="18" viewBox="0 0 64 64" fill="none" aria-hidden>
-          <rect x="12.8" y="19.2" width="7" height="25.6" rx="1.6" fill="currentColor" />
-          <rect x="19.8" y="23" width="3.9" height="18" rx="1.6" fill="currentColor" />
-          <rect x="19.8" y="29.8" width="24.4" height="4.4" rx="2.2" fill="currentColor" opacity="0.5" />
-          <rect x="40.3" y="23" width="3.9" height="18" rx="1.6" fill="currentColor" />
-          <rect x="44.2" y="19.2" width="7" height="25.6" rx="1.6" fill="currentColor" />
-        </svg>
+    <div className={`flex items-center gap-3 px-4 py-2.5 ${className}`}>
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-soft/70">
+        <ExerciseIllustration exerciseId={ex.id} size="thumb" className="h-full w-full" />
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[15px] font-semibold leading-snug">{ex.name}</div>
