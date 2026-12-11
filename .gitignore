@@ -6,6 +6,11 @@ dist/
 dev-dist/
 *.local
 
+# Секреты (ключи Supabase и т.п.) — в git только шаблон .env.example
+.env
+.env.*
+!.env.example
+
 # PWA-артефакты разработки
 .sw-cache/
 
